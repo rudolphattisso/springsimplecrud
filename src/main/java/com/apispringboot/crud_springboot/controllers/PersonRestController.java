@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.apispringboot.crud_springboot.PersonNotFoundException;
 import com.apispringboot.crud_springboot.entities.Person;
 import com.apispringboot.crud_springboot.repositories.PersonRepository;
 
@@ -39,7 +40,7 @@ public class PersonRestController {
     public ResponseEntity<Person> getPerson(@PathVariable Long id) {
         return personRepository.findById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new PersonNotFoundException("Person not found with id: " + id));
     }
 
     @PostMapping
@@ -59,7 +60,7 @@ public class PersonRestController {
             Person updatedPerson = personRepository.save(personToUpdate);
             return ResponseEntity.ok(updatedPerson);
         } else {
-            return ResponseEntity.notFound().build();
+            throw new PersonNotFoundException("Person not found with id: " + id);
         }
     }
 
@@ -70,6 +71,6 @@ public class PersonRestController {
                     personRepository.delete(person);
                     return ResponseEntity.noContent().build();
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new PersonNotFoundException("Person not found with id: " + id));
     }
 }
